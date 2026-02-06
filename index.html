@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 25 Question Quiz</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+        }
+
+        #quiz-container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        button {
+            background-color: #777777;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #555555;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: #eee;
+            color: #333;
+            text-align: left;
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .option-btn:hover {
+            background-color: #e0e0e0;
+            color: #000;
+        }
+
+        h2 { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="start-screen">
+        <h1>The Quiz</h1>
+        <button onclick="startQuiz()">Take Quiz</button>
+    </div>
+
+    <div id="question-screen" class="hidden">
+        <p id="progress">Question 1 of 25</p>
+        <h2 id="question-text">Question text goes here?</h2>
+        <div class="options-container" id="options">
+            </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Quiz Complete!</h2>
+        <h1 id="final-score"></h1>
+        <button onclick="location.reload()">Restart</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "Which one of these is NOT a coding language?", a: ["HTML", "Python", "Donkey Kong", "C++"], c: 2 },
+        { q: "Which 'The Battle Cats' unit is an Uber Rare?", a: ["Baozi Cat", "Balaluga", "Bird Cat", "Cat"], c: 1 },
+        { q: "What is a synonym of the word 'scissors'?", a: ["Light bulb", "Sword", "Shears", "Shovel"], c: 2 },
+        { q: "What is x^2 multiplied by x^2?", a: ["2x^2", "4x", "2x^4", "x^4"], c: 3 },
+        { q: "Which one of these is a song made by Oasis?", a: ["Amsterdam", "Don't Go Away", "Never Gonna Give You Up", "With or Without You"], c: 1 },
+        { q: "Which of these numbers became a famous meme in 2025?", a: ["67", "83", "45", "104"], c: 0 },
+        { q: "The term 'FANBOYS' stands for For, And, Nor, But, Or, Yet, and what?", a: ["See", "Saw", "So", "Sore"], c: 2 },
+        { q: "What is the seventh planet in the solar system?", a: ["Earth", "Mars", "Uranus", "Jupiter"], c: 2 },
+        { q: "Which one of these isn't a real sauce?", a: ["Vsauce", "Tomato sauce", "Pesto sauce", "All of them are real"], c: 0 },
+        { q: "What is the primary cause of sunburn?", a: ["Staying in cold environments", "Ultraviolet light", "Laziness", "Sitting under a light bulb"], c: 1 },
+        { q: "What galaxy do humans live in?", a: ["Hoag's Object", "Andromeda Galaxy", "The Milky Way", "Comet Galaxy"], c: 2 },
+        { q: "Which one of these characters isn't valid in Base 16?", a: ["1", "9", "G", "F"], c: 2 },
+        { q: "Which one of these YouTubers is primarily a gaming YouTuber?", a: ["T-Series", "Jelly", "Primer", "Sony SAB"], c: 1 },
+        { q: "What is the value of e^iπ + 1?", a: ["2", "square root of 6", "0", "e^3"], c: 2 },
+        { q: "What meme involving Mr. Incredible became popular during 2022?", a: ["Mr. Incredible becoming uncanny", "Mr. Mr. Incredible", "Mr. Unincredible", "Mr. Incredible is faster than light"], c: 0 },
+        { q: "What Roblox game primarily involves a certain 3D shape?", a: ["Dead Rails", "Cube Combination", "Emoji Incremental", "Lumberjack Tycoon"], c: 1 },
+        { q: "What are the 5 main areas of Plants vs Zombies?", a: ["Day, Night, Road, Foggy Road, Space", "Lawn, Pool, Forest, Lab, Roof", "Day, Night, Pool, Fog, Roof", "Day, Night, Under Ground, Pool, Roof"], c: 2 },
+        { q: "Which is the odd one out?", a: ["Carrot", "Apple", "Blood", "Ladybug"], c: 0 },
+        { q: "What do you get when you combine Air and Earth in Little Alchemy 2?", a: ["Sandstorm", "Dust", "Dirt", "Nothing happens"], c: 1 },
+        { q: "What is the correct answer to the second question of this quiz?", a: ["D", "C", "B", "A"], c: 2 },
+        { q: "What is the value of log(10)?", a: ["10", "100", "1", "11"], c: 2 },
+        { q: "Which country has a surface area below 1 million km^2?", a: ["Bolivia", "Mauritania", "Egypt", "Tanzania"], c: 3 },
+        { q: "Tom and who?", a: ["Garry", "Larry", "Jerry", "Bob"], c: 2 },
+        { q: "Doctor Who?", a: ["Jack", "Huan", "Pierre", "None of the above"], c: 3 },
+        { q: "What is the other name for Porpita porpita?", a: ["Porta", "Blue Button", "Cleaver Snake", "Doorknob Creature"], c: 1 },
+        { q: "The answer is none of the above.", a: ["none of the above", "is none of the above", "none", "None of the above"], c: 3 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('question-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = quizData[currentQuestion];
+        document.getElementById('progress').innerText = `Question ${currentQuestion + 1} of 26`;
+        document.getElementById('question-text').innerHTML = q.q;
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = '';
+
+        q.a.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = option;
+            btn.onclick = () => selectAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(index) {
+        if (index === quizData[currentQuestion].c) {
+            score++;
+        }
+        
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('question-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('final-score').innerText = `Your score is ${score}/26`;
+    }
+</script>
+
+</body>
+</html>
